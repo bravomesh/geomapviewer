@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import ReactGA from "react-ga";
+import ReactGA from "react-ga4";
 
 // import { getAgreedCookies } from '@/utils/cookies';
 
@@ -17,8 +17,7 @@ export const trackPage = (url) => {
   if (isServer && window.ANALYTICS_INITIALIZED) {
     const pageUrl =
       url || `${window.location.pathname}${window.location.search}`;
-    ReactGA.set({ page: pageUrl });
-    ReactGA.pageview(pageUrl);
+    ReactGA.send({ hitType: "pageview", page: pageUrl });
   }
 };
 
