@@ -2,6 +2,10 @@ import React, { PureComponent } from "react";
 import PropTypes from "prop-types";
 import { LayerManager, Layer } from "@wmo-raf/layer-manager/dist/components";
 import { PluginMapboxGl } from "@wmo-raf/layer-manager";
+import { connect } from "react-redux";
+import { processLayers } from "@/utils/layer-utils";
+import { selectParamInteractions } from "@/components/map/selectors";
+
 
 class LayerManagerComponent extends PureComponent {
   static propTypes = {
@@ -12,6 +16,7 @@ class LayerManagerComponent extends PureComponent {
     map: PropTypes.object,
     allDatasets: PropTypes.array,
     activeDatasets: PropTypes.array,
+    setMapSettings: PropTypes.func,
   };
 
   state = {
@@ -50,7 +55,7 @@ class LayerManagerComponent extends PureComponent {
         if (filterParams[filterKey]) {
           const literalVals = filterParams[filterKey].map((f) => f.value);
 
-          // filter: ["in", ["get", "severity"], ["literal", [5, 4, 3, 2]]],
+                    // filter: ["in", ["get", "severity"], ["literal", [5, 4, 3, 2]]],
 
           const lFilter = ["in", ["get", filterKey], ["literal", literalVals]];
 
@@ -97,7 +102,6 @@ class LayerManagerComponent extends PureComponent {
     if (layerModel && layerModel.isMultiLayer && layerModel.isDefault) {
       const { dataset, linkedLayers, showAllMultiLayer } = layerModel;
 
-      // NOTE: Add related layers. This are layers that should be switched on together as a group
       if (showAllMultiLayer && linkedLayers && !!linkedLayers.length) {
         const newActiveDatasets = activeDatasets.map((newDataset, i) => {
           if (newDataset.dataset === dataset) {
@@ -127,39 +131,29 @@ class LayerManagerComponent extends PureComponent {
   handleOnRemove = (layerModel) => {};
 
   render() {
-    const { layers, basemap, map, mapSide } = this.props;
+    const { layers, basemap, map, mapSide, paramInteractions } = this.props;
 
-    let filteredLayers = layers;
+    const processedLayers = processLayers(layers, paramInteractions, mapSide);
+    const basemapLayer = basemap?.url ? {
+      id: basemap.url,
+      name: "Basemap",
+      layerConfig: {
+        type: "raster",
+        source: {
+          type: "raster",
+          tiles: [basemap.url],
+        },
+      },
+      zIndex: 100,
+    } : null;
 
-    if (mapSide) {
-      filteredLayers = layers.filter(
-        (l) => (l.mapSide && l.mapSide === mapSide) || l.isBoundary
-      );
-    }
-
-    const basemapLayer =
-      basemap && basemap.url
-        ? {
-            id: basemap.url,
-            name: "Basemap",
-            layerConfig: {
-              type: "raster",
-              source: {
-                type: "raster",
-                tiles: [basemap.url],
-              },
-            },
-            zIndex: 100,
-          }
-        : null;
-
-    const allLayers = [basemapLayer].concat(filteredLayers).filter((l) => l);
+    const allLayers = [basemapLayer, ...processedLayers].filter(Boolean);
 
     return (
-      <LayerManager map={map} plugin={PluginMapboxGl} providers={{}}>
-        {allLayers &&
-          allLayers.map((l) => {
-            const config = l.config ? l.config : l.layerConfig;
+      <div className="map-container">
+        <LayerManager map={map} plugin={PluginMapboxGl} providers={{}}>
+          {allLayers.map((l) => {
+            const config = l.config || l.layerConfig;
             return (
               <Layer
                 key={l.id}
@@ -170,9 +164,14 @@ class LayerManagerComponent extends PureComponent {
               />
             );
           })}
-      </LayerManager>
+        </LayerManager>
+      </div>
     );
   }
 }
 
-export default LayerManagerComponent;
+const mapStateToProps = (state) => ({
+  paramInteractions: selectParamInteractions(state)
+});
+
+export default connect(mapStateToProps)(LayerManagerComponent);
