@@ -10,10 +10,12 @@
 
     li {
       border-right: 0;
-      max-width: 100%;
-      width: 100%;
+      max-width: 50%;
+      width: auto;
+      flex: 1 1 auto;
 
-      > a {
+      > a,
+      > button {
         background-color: $plain-menu;
         color: #4a4a4a;
         text-transform: uppercase;

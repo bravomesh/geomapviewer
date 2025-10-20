@@ -4,7 +4,7 @@ import cx from "classnames";
 
 import MapLegend from "@/components/map/components/legend";
 // import SatelliteBasemaps from '@/components/satellite-basemaps';
-// import Analysis from "@/components/analysis";
+import Analysis from "@/components/analysis";
 import SubNavMenu from "@/components/subnav-menu";
 import CompareControls from "@/components/map/components/compare/components/compare-controls";
 
@@ -25,17 +25,17 @@ class DataAnalysisMenu extends PureComponent {
   };
 
   getLinks = () => {
-    const { links, setMainMapSettings, setMapSettings, hidden } = this.props;
+    const { links, clearAnalysisError, setMainMapSettings, setMapSettings, hidden, showAnalysis } = this.props;
 
     return links.map((l) => ({
       ...l,
       onClick: () => {
         setMainMapSettings({
-          showAnalysis: false,
-          hideLegend: !hidden,
+          showAnalysis: l.showAnalysis,
+          hideLegend: (showAnalysis && l.active && !hidden) || (!showAnalysis && l.active && !hidden),
         });
         setMapSettings({ drawing: false });
-        // clearAnalysisError();
+        clearAnalysisError();
       },
     }));
   };
@@ -43,6 +43,7 @@ class DataAnalysisMenu extends PureComponent {
   render() {
     const {
       className,
+      showAnalysis,
       menuSection,
       hidden,
       embed,
@@ -56,8 +57,6 @@ class DataAnalysisMenu extends PureComponent {
         className={cx(
           "c-data-analysis-menu",
           "map-tour-legend",
-          { relocate: !!menuSection && menuSection.Component },
-          { big: menuSection && menuSection.large },
           { embed },
           className
         )}
@@ -68,8 +67,8 @@ class DataAnalysisMenu extends PureComponent {
           links={this.getLinks()}
           checkActive
         />
-        {!hidden && <MapLegend className="map-legend" />}
-        {!hidden && (
+        {!hidden && !showAnalysis && <MapLegend className="map-legend" />}
+        {!hidden && !showAnalysis && (
           <CompareControls
             className="map-compare-control"
             active={comparing}
@@ -85,7 +84,7 @@ class DataAnalysisMenu extends PureComponent {
             }}
           />
         )}
-        {/* {!hidden && showAnalysis && <Analysis className="map-analysis" />} */}
+        {!hidden && showAnalysis && <Analysis className="map-analysis" />}
       </div>
     );
   }
