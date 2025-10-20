@@ -4,7 +4,7 @@ export const initialState = {
   locations: [],
   loading: false,
   settings: {
-    menuSection: "",
+    menuSection: "datasets", //open datasets on initial load
     datasetCategory: "",
     exploreType: "topics",
     searchType: "location",

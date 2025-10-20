@@ -1,7 +1,9 @@
 import { createAction, createThunkAction } from "@/redux/actions";
 
-import { setMapSettings } from "@/components/map/actions";
+import { setMapSettings, setParamInteractions, setInitialParamInteractions, setInitialBbox } from "@/components/map/actions";
 import { getApiDatasets } from "@/services/datasets";
+import { extractParamsFromLayers } from "@/utils/params";
+import { fetchAdminBoundariesFromStore } from "@/utils/boundary-utils";
 
 import { getTimeseriesConfig } from "./utils";
 
@@ -72,6 +74,61 @@ export const fetchDatasets = createThunkAction(
           query.map &&
           query.map.datasets &&
           !!query.map.datasets.length;
+
+        // Extract parameters from initialVisible datasets layers
+        let extractedParams = null;
+        if (!!initialVisibleDatasets.length) {
+          for (const dataset of initialVisibleDatasets) {
+            extractedParams = extractParamsFromLayers(dataset.layers);
+            if (extractedParams) break;
+          }
+        }
+
+        // If params found, set them in state and fit map to bounds
+        if (extractedParams) {
+          dispatch(setParamInteractions(extractedParams));
+          // Store as initial params so they can be restored when filters are cleared
+          dispatch(setInitialParamInteractions(extractedParams));
+
+          // Fetch boundary data to get bbox for initial fitting
+          const { tileserv } = extractedParams;
+          if (tileserv?.unit_id) {
+            // Fetch all IGAD countries with bbox
+            fetch(
+              `${process.env.NEXT_PUBLIC_ADMIN_BOUNDARY_API}?with_bbox=true`
+            )
+              .then(response => response.json())
+              .then(boundaryJson => {
+                if (boundaryJson && boundaryJson.length > 0) {
+                  // Find the matching country by code
+                  const matchingCountry = boundaryJson.find(country => country.code === tileserv.unit_id);
+
+                  if (matchingCountry && matchingCountry.bbox) {
+                    const bbox = matchingCountry.bbox;
+                    const formattedBbox = [bbox.left, bbox.bottom, bbox.right, bbox.top];
+
+                    // Store initial bbox for restoring when filters are cleared
+                    dispatch(setInitialBbox(formattedBbox));
+
+                    // Fit map to bounds
+                    dispatch(setMapSettings({
+                      canBound: true,
+                      bbox: formattedBbox,
+                      transitionDuration: 1000
+                    }));
+
+                    // Reset canBound after transition
+                    setTimeout(() => {
+                      dispatch(setMapSettings({ canBound: false }));
+                    }, 1100);
+                  }
+                }
+              })
+              .catch(error => {
+                console.error('Error fetching boundary for initial bounds:', error);
+              });
+          }
+        }
 
         // set default visible datasets when no datasets in map url state
         if (!hasDatasetsInUrlState && !!initialVisibleDatasets.length) {

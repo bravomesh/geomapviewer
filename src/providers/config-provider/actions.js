@@ -1,5 +1,6 @@
 import { createAction, createThunkAction } from "@/redux/actions";
 import { getConfig } from "@/services/config";
+import { setMenuSettings } from "@/components/map-menu/actions";
 
 export const setConfigLoading = createAction("setConfigLoading");
 export const setConfig = createAction("setConfig");
@@ -63,6 +64,12 @@ export const fetchConfig = createThunkAction(
       };
 
       dispatch(setConfig(appConfig));
+
+      // Set default dataset category from first active section
+      if (sections && sections.length > 0) {
+        const firstCategory = sections[0].category;
+        dispatch(setMenuSettings({ datasetCategory: firstCategory }));
+      }
 
       return appConfig;
     } catch (err) {
