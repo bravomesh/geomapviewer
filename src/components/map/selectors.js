@@ -8,6 +8,7 @@ import uniqBy from "lodash/unionBy";
 import { defined } from "@/utils/core";
 import { selectActiveLang, getMapboxLang } from "@/utils/lang";
 import { getActiveArea } from "@/providers/aoi-provider/selectors";
+import { getDefaultParamInteractions } from "@/utils/params";
 
 // map state
 const selectMapLoading = (state) => state.map && state.map.loading;
@@ -33,6 +34,7 @@ const selectLayersLoadingStatus = (state) =>
 
 const selectDatasetParams = (state) => state.datasets?.params;
 const selectMapPrinting = (state) => state.map && state.map?.settings?.printing;
+const selectParamInteractionsState = (state) => state.map?.data?.paramInteractions;
 const getMainMapSettings = (state) => state.mainMap || {};
 export const getBasemaps = (state) => state.config?.basemaps || {};
 const selectBoundaryBounds = (state) => state.config?.bounds || [];
@@ -770,6 +772,37 @@ export const getPrintRequests = createSelector(
   getMainMapSettings,
   (settings) => settings.printRequests
 );
+
+// Parameter interactions selectors
+export const selectParamInteractions = createSelector(
+  [selectParamInteractionsState],
+  (paramInteractions) => paramInteractions || getDefaultParamInteractions()
+);
+
+export const selectTileservParams = createSelector(
+  [selectParamInteractions],
+  (paramInteractions) => paramInteractions.tileserv || {}
+);
+
+export const selectMapcacheParams = createSelector(
+  [selectParamInteractions],
+  (paramInteractions) => paramInteractions.mapcache || {}
+);
+
+export const selectHasParamInteraction = createSelector(
+  [selectTileservParams],
+  (tileservParams) => !!tileservParams.unit_id
+);
+
+export const selectAllParams = createSelector(
+  [selectParamInteractions],
+  (paramInteractions) => ({
+    tileserv: paramInteractions.tileserv || {},
+    mapcache: paramInteractions.mapcache || {}
+  })
+);
+
+export const selectBoundaryData = (state) => state.map?.data?.boundaryData || {};
 
 export const getMapProps = createStructuredSelector({
   viewport: getMapViewport,

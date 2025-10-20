@@ -1,5 +1,6 @@
 import { POLITICAL_BOUNDARIES_DATASET } from "@/data/datasets";
 import { POLITICAL_BOUNDARIES } from "@/data/layers";
+import { getDefaultParamInteractions } from "@/utils/params";
 
 import * as actions from "./actions";
 
@@ -15,6 +16,15 @@ export const initialState = {
       feature: null,
       latlng: {},
     },
+    filterInteractions: {
+      selectedCountry: null,
+      selectedSubBorder: null,
+      selectedLowerBorder: null,
+    },
+    paramInteractions: getDefaultParamInteractions(),
+    initialParamInteractions: null, // Store CMS predefined params
+    initialBbox: null, // Store initial CMS boundary bbox
+    boundaryData: {},
   },
   settings: {
     center: {
@@ -162,6 +172,87 @@ const clearMapHoverInteraction = (state) => ({
   },
 });
 
+const setFilterInteractions = (state, { payload }) => ({
+  ...state,
+  data: {
+    ...state.data,
+    filterInteractions: {
+      ...state.data.filterInteractions,
+      ...payload,
+    },
+  },
+});
+
+const clearFilterInteractions = (state) => ({
+  ...state,
+  data: {
+    ...state.data,
+    filterInteractions: {
+      selectedCountry: null,
+      selectedSubBorder: null,
+      selectedLowerBorder: null,
+    },
+  },
+});
+
+const setParamInteractions = (state, { payload }) => ({
+  ...state,
+  data: {
+    ...state.data,
+    paramInteractions: {
+      ...state.data.paramInteractions,
+      ...payload,
+    },
+  },
+});
+
+const clearParamInteractions = (state) => ({
+  ...state,
+  data: {
+    ...state.data,
+    // Restore initial CMS params if available, otherwise use defaults
+    paramInteractions: state.data.initialParamInteractions || getDefaultParamInteractions(),
+  },
+});
+
+const setInitialParamInteractions = (state, { payload }) => ({
+  ...state,
+  data: {
+    ...state.data,
+    initialParamInteractions: payload,
+  },
+});
+
+const setInitialBbox = (state, { payload }) => ({
+  ...state,
+  data: {
+    ...state.data,
+    initialBbox: payload,
+  },
+});
+
+const setBoundaryData = (state, { payload }) => {
+  const { key, data } = payload;
+  return {
+    ...state,
+    data: {
+      ...state.data,
+      boundaryData: {
+        ...state.data.boundaryData,
+        [key]: data,
+      },
+    },
+  };
+};
+
+const clearBoundaryData = (state) => ({
+  ...state,
+  data: {
+    ...state.data,
+    boundaryData: {},
+  },
+});
+
 export default {
   [actions.setMapBasemap]: setMapBasemap,
   [actions.setMapLoading]: setMapLoading,
@@ -171,4 +262,12 @@ export default {
   [actions.clearMapInteractions]: clearMapInteractions,
   [actions.setMapHoverInteraction]: setMapHoverInteraction,
   [actions.clearMapHoverInteraction]: clearMapHoverInteraction,
+  [actions.setFilterInteractions]: setFilterInteractions,
+  [actions.clearFilterInteractions]: clearFilterInteractions,
+  [actions.setParamInteractions]: setParamInteractions,
+  [actions.clearParamInteractions]: clearParamInteractions,
+  [actions.setInitialParamInteractions]: setInitialParamInteractions,
+  [actions.setInitialBbox]: setInitialBbox,
+  [actions.setBoundaryData]: setBoundaryData,
+  [actions.clearBoundaryData]: clearBoundaryData,
 };
