@@ -1,0 +1,129 @@
+.filter-panel-container {
+  padding-left: 10px;
+  background: #fff;
+  margin-top: 0px;
+}
+
+.filter-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-panel {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  width: 300px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.filter-panel h3 {
+  margin: 0 0 15px 0;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.filter-container select {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+  height: 27px;
+}
+
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.filter-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-column h3 {
+  color: #555;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.filter-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #4a4a4a;
+  padding: 6px 10px;
+  border-radius: 0.5rem;
+  margin-bottom: 6px;
+  max-height: 26px;
+}
+
+.filter-item span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.filter-clear {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #c7c5c5;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s ease;
+}
+
+.filter-clear:hover {
+  background: rgba(128, 128, 128, 0.3);
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 1024px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .filter-column:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .filter-panel-container {
+    padding: 15px;
+    margin-top: 10px;
+  }
+}

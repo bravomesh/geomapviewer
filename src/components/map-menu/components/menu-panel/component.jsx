@@ -9,6 +9,7 @@ import Icon from "@/components/ui/icon";
 import closeIcon from "@/assets/icons/close.svg?sprite";
 import arrowIcon from "@/assets/icons/arrow-down.svg?sprite";
 import posed, { PoseGroup } from "react-pose";
+import { FilterPanelContainer } from "@/services/filters";
 
 import "./styles.scss";
 
@@ -91,23 +92,29 @@ class MenuPanel extends PureComponent {
             )}
           >
             {!isDesktop ? (
-              <div className="panel-header">
-                <div className="panel-label">{this.panelLabel()}</div>
-                <Button
-                  className="panel-close"
-                  theme="theme-button-clear"
-                  onClick={collapsed ? onOpen : onClose}
-                >
-                  <Icon
-                    icon={arrowIcon}
-                    className={cx("icon-close-panel", { collapsed })}
-                  />
-                </Button>
-              </div>
+              <>
+                <div className="panel-header">
+                  <div className="panel-label">{this.panelLabel()}</div>
+                  <Button
+                    className="panel-close"
+                    theme="theme-button-clear"
+                    onClick={collapsed ? onOpen : onClose}
+                  >
+                    <Icon
+                      icon={arrowIcon}
+                      className={cx("icon-close-panel", { collapsed })}
+                    />
+                  </Button>
+                </div>
+                <FilterPanelContainer />
+              </>
             ) : (
-              <button className="close-menu" onClick={onClose}>
-                <Icon icon={closeIcon} className="icon-close-panel" />
-              </button>
+              <>
+                <button className="close-menu" onClick={onClose}>
+                  <Icon icon={closeIcon} className="icon-close-panel" />
+                </button>
+                <FilterPanelContainer />
+              </>
             )}
             {!loading && <div className="panel-body">{children}</div>}
             {loading && <Loader className="map-menu-loader" />}
